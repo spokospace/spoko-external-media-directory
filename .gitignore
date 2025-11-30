@@ -1,0 +1,19 @@
+# IDE
+.idea/
+.vscode/
+*.sublime-*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Backup files
+*_backup*
+*.php__
+*.bak
+
+# Local config
+.env
