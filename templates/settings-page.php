@@ -72,7 +72,7 @@ $settings = get_option('spoko_external_media_settings', []);
                            class="small-text"
                            min="1"
                            max="65535">
-                    <p class="description">Default: 21 for FTP, 22 for SFTP</p>
+                    <p class="description">Default: 21</p>
                 </td>
             </tr>
 
@@ -87,7 +87,7 @@ $settings = get_option('spoko_external_media_settings', []);
                            value="<?php echo esc_attr($settings['ftp_path'] ?? '/'); ?>"
                            class="regular-text"
                            placeholder="/public_html">
-                    <p class="description">Remote directory path where files will be uploaded (e.g., /public_html or /domains/img.polo.blue/public_html)</p>
+                    <p class="description">Remote directory path where files will be uploaded</p>
                 </td>
             </tr>
 
@@ -127,84 +127,48 @@ $settings = get_option('spoko_external_media_settings', []);
             </tr>
         </table>
 
-        <h2 class="title">URL Configuration</h2>
+        <h2 class="title">Media URL Configuration</h2>
         <table class="form-table" role="presentation">
             <tr>
                 <th scope="row">
-                    <label for="upload_url">Media URL</label>
+                    <label for="media_url">Media URL</label>
                 </th>
                 <td>
                     <input type="url"
-                           id="upload_url"
-                           name="spoko_external_media_settings[upload_url]"
-                           value="<?php echo esc_attr($settings['upload_url'] ?? ''); ?>"
-                           class="regular-text"
-                           placeholder="https://media.example.com">
-                    <p class="description">Public URL where uploaded media will be accessible (e.g., https://media.example.com)</p>
-                </td>
-            </tr>
-        </table>
-
-        <h2 class="title">CDN Configuration</h2>
-        <table class="form-table" role="presentation">
-            <tr>
-                <th scope="row">
-                    <label for="use_cdn">Use CDN</label>
-                </th>
-                <td>
-                    <label for="use_cdn">
-                        <input type="checkbox"
-                               id="use_cdn"
-                               name="spoko_external_media_settings[use_cdn]"
-                               value="1"
-                               <?php checked($settings['use_cdn'] ?? false); ?>>
-                        Enable CDN for media URLs
-                    </label>
-                    <p class="description">When enabled, media URLs will use CDN URL instead of Media URL</p>
-                </td>
-            </tr>
-
-            <tr>
-                <th scope="row">
-                    <label for="cdn_url">CDN URL</label>
-                </th>
-                <td>
-                    <input type="url"
-                           id="cdn_url"
-                           name="spoko_external_media_settings[cdn_url]"
-                           value="<?php echo esc_attr($settings['cdn_url'] ?? ''); ?>"
+                           id="media_url"
+                           name="spoko_external_media_settings[media_url]"
+                           value="<?php echo esc_attr($settings['media_url'] ?? ''); ?>"
                            class="regular-text"
                            placeholder="https://cdn.example.com">
-                    <p class="description">CDN base URL (e.g., https://cdn.example.com)</p>
+                    <p class="description">Public URL where uploaded media will be accessible</p>
                 </td>
             </tr>
 
             <tr>
                 <th scope="row">
-                    <label for="cdn_directory">CDN Directory</label>
+                    <label for="media_directory">URL Directory</label>
                 </th>
                 <td>
                     <input type="text"
-                           id="cdn_directory"
-                           name="spoko_external_media_settings[cdn_directory]"
-                           value="<?php echo esc_attr($settings['cdn_directory'] ?? ''); ?>"
+                           id="media_directory"
+                           name="spoko_external_media_settings[media_directory]"
+                           value="<?php echo esc_attr($settings['media_directory'] ?? ''); ?>"
                            class="regular-text"
                            placeholder="blog">
                     <p class="description">
-                        Directory prefix for CDN URLs (e.g., <code>blog</code> will result in <code>cdn.example.com/blog/...</code>)<br>
-                        Leave empty for root directory.
+                        Optional directory prefix in URL (e.g., <code>blog</code> results in <code>cdn.example.com/blog/...</code>)
                     </p>
                 </td>
             </tr>
         </table>
 
         <?php
-        $preview_base = $settings['upload_url'] ?? 'https://media.example.com';
-        if (!empty($settings['use_cdn']) && !empty($settings['cdn_url'])) {
-            $preview_base = rtrim($settings['cdn_url'], '/');
-            if (!empty($settings['cdn_directory'])) {
-                $preview_base .= '/' . trim($settings['cdn_directory'], '/');
-            }
+        $preview_base = $settings['media_url'] ?? 'https://cdn.example.com';
+        if (empty($preview_base)) {
+            $preview_base = 'https://cdn.example.com';
+        }
+        if (!empty($settings['media_directory'])) {
+            $preview_base .= '/' . trim($settings['media_directory'], '/');
         }
         ?>
         <div class="notice notice-info inline" style="margin: 20px 0;">
@@ -221,7 +185,7 @@ $settings = get_option('spoko_external_media_settings', []);
                     <input type="number"
                            id="items_per_page"
                            name="spoko_external_media_settings[items_per_page]"
-                           value="<?php echo esc_attr($settings['items_per_page'] ?? 10); ?>"
+                           value="<?php echo esc_attr($settings['items_per_page'] ?? 20); ?>"
                            min="1"
                            max="100"
                            class="small-text">
@@ -306,7 +270,6 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 
 <style>
-.form-table h2.title,
 h2.title {
     padding-top: 20px;
     border-top: 1px solid #c3c4c7;

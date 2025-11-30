@@ -1,12 +1,11 @@
 # SPOKO External Media Directory
 
-A WordPress plugin that uploads media files to an external FTP server and serves them from a custom URL/CDN.
+A WordPress plugin that uploads media files to an external FTP server and serves them from a custom URL.
 
 ## Features
 
 - **FTP Upload**: Automatically uploads media files to an external FTP server
-- **Custom Media URL**: Serve media from a custom domain (e.g., `media.example.com`)
-- **CDN Support**: Optional CDN integration with directory prefix support
+- **Custom Media URL**: Serve media from a custom domain with optional directory prefix
 - **Image Optimization**: Automatic WebP and AVIF variant generation
 - **Media Library Performance**: Pagination and lazy loading for large media libraries
 - **SSL/TLS Support**: Secure FTP connections (FTPS)
@@ -38,19 +37,12 @@ A WordPress plugin that uploads media files to an external FTP server and serves
 | Use SSL/TLS | Enable FTPS secure connection |
 | Use Passive Mode | Recommended for most servers |
 
-### URL Configuration
+### Media URL Configuration
 
 | Setting | Description |
 |---------|-------------|
-| Media URL | Public URL where uploaded media is accessible |
-
-### CDN Configuration (Optional)
-
-| Setting | Description |
-|---------|-------------|
-| Use CDN | Enable CDN for media URLs |
-| CDN URL | CDN base URL |
-| CDN Directory | Directory prefix (e.g., `blog` → `cdn.example.com/blog/...`) |
+| Media URL | Public URL where uploaded media is accessible (e.g., `https://cdn.example.com`) |
+| URL Directory | Optional directory prefix (e.g., `blog` → `cdn.example.com/blog/...`) |
 
 ### Image Optimization
 
@@ -62,9 +54,21 @@ A WordPress plugin that uploads media files to an external FTP server and serves
 ## How It Works
 
 1. When you upload a file in WordPress, it's first saved locally
-2. The plugin then uploads the file to your FTP server
+2. The plugin uploads the file to your FTP server
 3. WordPress stores the external URL in the database
-4. Media is served from your custom domain/CDN
+4. Media is served from your custom domain
+
+## Example Configuration
+
+**FTP Settings:**
+- Host: `ftp.example.com`
+- Path: `/public_html`
+
+**Media URL:**
+- URL: `https://cdn.example.com`
+- Directory: `blog`
+
+**Result:** `https://cdn.example.com/blog/2024/01/image.jpg`
 
 ## License
 

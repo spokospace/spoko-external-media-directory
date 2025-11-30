@@ -38,7 +38,8 @@ class External_Media_Directory {
 
     private function __construct() {
         $this->settings = get_option(self::OPTION_NAME, [
-            'upload_url' => '',
+            'media_url' => '',
+            'media_directory' => '',
             'ftp_host' => '',
             'ftp_user' => '',
             'ftp_pass' => '',
@@ -49,9 +50,6 @@ class External_Media_Directory {
             'items_per_page' => 20,
             'enable_webp' => true,
             'enable_avif' => true,
-            'use_cdn' => false,
-            'cdn_url' => '',
-            'cdn_directory' => '',
         ]);
     }
 
@@ -103,7 +101,7 @@ class External_Media_Directory {
         return !empty($this->settings['ftp_host']) &&
                !empty($this->settings['ftp_user']) &&
                !empty($this->settings['ftp_pass']) &&
-               !empty($this->settings['upload_url']);
+               !empty($this->settings['media_url']);
     }
 
     private function get_ftp(): ?FTP_Handler {
@@ -121,14 +119,14 @@ class External_Media_Directory {
     }
 
     public function modify_upload_directory(array $uploads): array {
-        // Keep local path for WordPress processing, but change URL to external
-        $uploads['baseurl'] = $this->settings['upload_url'];
-        $uploads['url'] = $uploads['baseurl'] . $uploads['subdir'];
-
-        // Apply CDN if configured
-        if ($this->settings['use_cdn'] && !empty($this->settings['cdn_url'])) {
-            $uploads['url'] = $this->maybe_use_cdn($uploads['url']);
+        // Build base URL with optional directory
+        $base_url = $this->settings['media_url'];
+        if (!empty($this->settings['media_directory'])) {
+            $base_url .= '/' . $this->settings['media_directory'];
         }
+
+        $uploads['baseurl'] = $base_url;
+        $uploads['url'] = $uploads['baseurl'] . $uploads['subdir'];
 
         return $uploads;
     }
@@ -431,16 +429,17 @@ class External_Media_Directory {
     }
 
     private function sanitize_settings(array $input): array {
-        // Sanitize cdn_directory - remove leading/trailing slashes and sanitize
-        $cdn_directory = sanitize_text_field($input['cdn_directory'] ?? '');
-        $cdn_directory = trim($cdn_directory, '/');
+        // Sanitize media_directory - remove leading/trailing slashes
+        $media_directory = sanitize_text_field($input['media_directory'] ?? '');
+        $media_directory = trim($media_directory, '/');
 
         // Sanitize ftp_path - ensure it starts with /
         $ftp_path = sanitize_text_field($input['ftp_path'] ?? '/');
         $ftp_path = '/' . ltrim($ftp_path, '/');
 
         return [
-            'upload_url' => untrailingslashit(esc_url_raw($input['upload_url'] ?? $this->settings['upload_url'])),
+            'media_url' => untrailingslashit(esc_url_raw($input['media_url'] ?? '')),
+            'media_directory' => $media_directory,
             'ftp_host' => sanitize_text_field($input['ftp_host'] ?? ''),
             'ftp_user' => sanitize_text_field($input['ftp_user'] ?? ''),
             'ftp_pass' => $input['ftp_pass'] ?? '',
@@ -448,12 +447,9 @@ class External_Media_Directory {
             'ftp_path' => $ftp_path,
             'ftp_ssl' => (bool) ($input['ftp_ssl'] ?? false),
             'ftp_passive' => (bool) ($input['ftp_passive'] ?? true),
-            'items_per_page' => absint($input['items_per_page'] ?? 10),
+            'items_per_page' => absint($input['items_per_page'] ?? 20),
             'enable_webp' => (bool) ($input['enable_webp'] ?? true),
             'enable_avif' => (bool) ($input['enable_avif'] ?? true),
-            'use_cdn' => (bool) ($input['use_cdn'] ?? false),
-            'cdn_url' => untrailingslashit(esc_url_raw($input['cdn_url'] ?? '')),
-            'cdn_directory' => $cdn_directory,
         ];
     }
 
@@ -475,24 +471,6 @@ class External_Media_Directory {
         $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
         return $http_code === 200;
-    }
-
-    private function maybe_use_cdn(string $url): string {
-        if ($this->settings['use_cdn'] && !empty($this->settings['cdn_url'])) {
-            $cdn_base = $this->settings['cdn_url'];
-
-            // Add directory prefix if configured
-            if (!empty($this->settings['cdn_directory'])) {
-                $cdn_base .= '/' . $this->settings['cdn_directory'];
-            }
-
-            return str_replace(
-                $this->settings['upload_url'],
-                $cdn_base,
-                $url
-            );
-        }
-        return $url;
     }
 
     private function log_error(string $message): void {
