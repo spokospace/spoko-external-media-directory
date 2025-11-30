@@ -78,8 +78,7 @@ class External_Media_Directory {
 
         // Media handling - use local temp dir, then upload to FTP
         add_filter('upload_dir', [$this, 'modify_upload_directory']);
-        add_filter('wp_get_attachment_url', [$this, 'modify_attachment_url'], 10, 2);
-        add_filter('wp_get_attachment_url', [$this, 'maybe_serve_webp'], 20, 2);
+        add_filter('wp_get_attachment_url', [$this, 'maybe_serve_webp'], 10, 2);
 
         // Upload to FTP after WordPress processes the file
         add_filter('wp_handle_upload', [$this, 'upload_to_ftp'], 10, 2);
@@ -129,14 +128,6 @@ class External_Media_Directory {
         $uploads['url'] = $uploads['baseurl'] . $uploads['subdir'];
 
         return $uploads;
-    }
-
-    public function modify_attachment_url(string $url, int $attachment_id): string {
-        // Replace local URL with external URL
-        $upload_dir = wp_upload_dir();
-        $local_baseurl = str_replace($this->settings['upload_url'], $upload_dir['baseurl'], $url);
-
-        return $url;
     }
 
     public function upload_to_ftp(array $upload, string $context): array {
