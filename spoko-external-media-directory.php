@@ -428,7 +428,7 @@ class External_Media_Directory {
         include plugin_dir_path(__FILE__) . 'templates/settings-page.php';
     }
 
-    private function sanitize_settings(array $input): array {
+    public function sanitize_settings(array $input): array {
         // Sanitize media_directory - remove leading/trailing slashes
         $media_directory = sanitize_text_field($input['media_directory'] ?? '');
         $media_directory = trim($media_directory, '/');
